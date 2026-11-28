@@ -6,7 +6,7 @@
 <title>易混饮片对照与自测工具</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f8f7f3;color:#222;font-size:15px;line-height:1.6}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f8f7f3;color:#222;font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%}
 header{background:#fff;border-bottom:1px solid #e2dfd6;padding:10px 12px;position:sticky;top:0;z-index:5}
 h1{font-size:18px;margin:0 0 6px;color:#1f4a39;display:flex;justify-content:space-between;align-items:baseline}
 h1 small{font-size:12px;font-weight:normal;color:#6b726e}
@@ -17,6 +17,8 @@ nav button.on{background:#285e49;color:#fff}
 .warn{background:#fdf6e3;color:#7a5600;border:1px solid #eed9a2}
 .okbar{background:#e6f3ec;color:#1f573a;border:1px solid #b9dec9}
 main{padding:12px;max-width:920px;margin:0 auto}
+.resume-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#e8f3ee;border:1px solid #b8d8c8;border-radius:6px;padding:7px 10px;margin-bottom:10px;font-size:13px;color:#1f4a39}
+.resume-bar button{background:#285e49;color:#fff;border:0;border-radius:5px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
 .pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .pill{padding:5px 10px;border:1px solid #d5d1c6;background:#fff;color:#444;border-radius:16px;font-size:13px;cursor:pointer}
 .pill.on{background:#285e49;color:#fff;border-color:#285e49}
@@ -28,19 +30,28 @@ main{padding:12px;max-width:920px;margin:0 auto}
 h3{font-size:14px;margin:10px 0 5px;color:#285e49}
 figure{margin:0 0 8px}
 .img-box{position:relative;width:100%;aspect-ratio:4/3;border-radius:6px;background:#efede7;border:1px solid #ebe8df;overflow:hidden}
-.img-box::before{content:"图片加载中…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#8a8579;pointer-events:none}
-.img-box.loaded::before{display:none}
-.img-box img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.img-box::before{content:"图片加载中…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#8a8579;pointer-events:none;z-index:1}
+.img-box.loaded::before,.img-box.load-err::before{display:none}
+.img-box img{position:relative;z-index:2;width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.img-box.load-err img{opacity:0;pointer-events:none}
+.img-err{display:none;position:absolute;inset:0;z-index:3;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;text-align:center;background:#f3f1ea;color:#7a5600;font-size:12px;line-height:1.45}
+.img-box.load-err .img-err{display:flex}
+.img-retry{background:#285e49;color:#fff;border:0;border-radius:4px;padding:4px 12px;font-size:12px;cursor:pointer}
 figcaption,.meta{font-size:12px;color:#666;margin-top:3px}
 .ref-line{font-size:11.5px;color:#6f6c64;margin-top:8px;padding-top:6px;border-top:1px dashed #e5e1d8;line-height:1.45}
 ol,ul{padding-left:18px;margin:4px 0}
-li{margin-bottom:5px}
+li{margin-bottom:6px}
 .badge{display:inline-block;font-size:11px;padding:0 5px;border-radius:4px;margin-left:3px;vertical-align:middle;white-space:nowrap}
 .b-pend{background:#fef6e4;color:#8a5a00;border:1px solid #edd49b}
+.b-draft{background:#edf4fa;color:#23527c;border:1px solid #c4dbf0}
 .b-yes{background:#e1f3e8;color:#1d6b3c;border:1px solid #b8e0c7}
+.ktag{display:inline-block;font-size:10.5px;padding:0 5px;border-radius:4px;margin-right:4px;vertical-align:middle;white-space:nowrap;font-weight:600}
+.k-std{background:#eef3f7;color:#274c6b;border:1px solid #ccdde9}
+.k-obs{background:#eef5f1;color:#255843;border:1px solid #c7dfd3}
+.k-tip{background:#f7f2e7;color:#785422;border:1px solid #e7d9bc}
 .opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .opt-stack{display:flex;flex-direction:column;gap:8px;margin:8px 0}
-.opt{display:flex;align-items:flex-start;gap:6px;padding:10px 12px;border:1px solid #d2cfc5;border-radius:6px;background:#fff;cursor:pointer;line-height:1.45}
+.opt{display:flex;align-items:flex-start;gap:6px;padding:10px 12px;border:1px solid #d2cfc5;border-radius:6px;background:#fff;cursor:pointer;line-height:1.48}
 .opt input{margin-top:3px;flex-shrink:0}
 .opt:has(input:checked){border-color:#285e49;background:#f2f8f5;font-weight:600}
 .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
@@ -51,10 +62,12 @@ button.sub-btn{width:100%;padding:10px 8px;font-size:14px;font-weight:500;backgr
 .wrong{color:#b42318;font-weight:bold;font-size:15px}
 .tipbox{background:#f7f5ef;border-left:3px solid #a77942;padding:8px 10px;border-radius:0 6px 6px 0;font-size:12.5px;color:#4a463d;margin-top:10px;line-height:1.55}
 .rulebox{background:#f3f7f5;border:1px solid #d1e3da;border-radius:6px;padding:8px 10px;font-size:12.5px;color:#2c4d3e;margin-top:6px;line-height:1.55}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
-.stat{background:#f9f8f4;border:1px solid #e5e1d7;border-radius:6px;padding:7px 6px;text-align:center}
-.stat b{display:block;font-size:15px;color:#1f4a39}
-.stat span{font-size:11.5px;color:#666}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.stat{background:#f9f8f4;border:1px solid #e5e1d7;border-radius:6px;padding:7px 4px;text-align:center}
+.stat b{display:block;font-size:14.5px;color:#1f4a39}
+.stat span{font-size:11px;color:#666}
+.stat em{display:block;font-style:normal;font-size:10.5px;color:#8a5a00;margin-top:2px;line-height:1.35}
+.stat.done em{color:#1d6b3c}
 .table-wrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:12px;margin-top:6px}
 td,th{border:1px solid #e2dfd6;padding:5px 6px;vertical-align:top;text-align:left}
@@ -69,12 +82,16 @@ details[open] summary::after{content:"收起 ▴"}
 #zoom.big img{width:240%}
 #zoomBar{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:#000;font-size:12px}
 #zoomBar button{background:#fff;color:#111;border:0;border-radius:4px;padding:5px 11px;font-size:13px;font-weight:600;cursor:pointer}
-footer{font-size:12px;color:#777;text-align:center;padding:14px 12px 24px;line-height:1.6}
+footer{max-width:920px;margin:10px auto 0;padding:14px 12px 26px;border-top:1px solid #e4e0d5;text-align:center;color:#78746a}
+.foot-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:8px}
+.foot-tag{display:inline-block;padding:2px 9px;border-radius:12px;background:#f0eee7;border:1px solid #e2dfd6;font-size:11.5px;color:#4f5954}
+.foot-note{margin:0;font-size:11.5px;color:#827e74;line-height:1.55}
 @media(max-width:480px){
   .pair{gap:6px}
   .card{padding:8px}
   .card h2{font-size:15px}
   body{font-size:14px}
+  .stats{grid-template-columns:repeat(2,1fr)}
   .btn-row{grid-template-columns:1fr}
 }
 </style>
@@ -100,44 +117,55 @@ footer{font-size:12px;color:#777;text-align:center;padding:14px 12px 24px;line-h
 <footer id="foot"></footer>
 
 <script>
-/* ===================== 数据配置层（可按易混组持续扩充） ===================== */
-const VERSION = "v1.2 竞赛原型版（根及根茎类 5组·10味）";
+/* ===================== 基础配置与团队实名分工 ===================== */
+const VERSION_TAG = "v1.2.4";
+const SCOPE_TAG = "根及根茎类 · 5组10味";
 
+const TEAM = [
+  { name:"关超洪", role:"项目负责人", duty:"方案统筹、交互设计、前端实现、部署、版本迭代与初核复查" },
+  { name:"钟晓健", role:"专业资源建设与应用评价", duty:"标准性状摘要初核、实拍样本观察、易混饮片对照提示整理、情境题编制与可用性评价" },
+  { name:"马晋芳", role:"中药专业指导", duty:"饮片品名、形态特征与专业内容终审" },
+  { name:"张瑞卿", role:"数智技术指导", duty:"技术架构、交互优化与智能化拓展指导" }
+];
+
+/* ===================== 饮片数据层（三类内容独立溯源 + 二级分级审校字段） ===================== */
 const DATA = [
   {
     title: "第1组：黄芪 vs 甘草",
     short: "黄芪/甘草",
     confusers: ["赤芍", "白芍", "天花粉"],
     summary: {
-      text: "先看外皮与切面分界：黄芪饮片外表皮淡棕黄或灰黄色，切面皮部黄白、木部淡黄分界较明（“金井玉栏”）；甘草饮片外表皮红棕或灰棕色，切面形成层环明显、射线呈典型放射状（“菊花心”）。",
-      source: "依据《中国药典》（一部）对应品种【饮片】性状项整理（拟按2025年版及本校教材复核）",
+      kind: "教学辨认提示",
+      text: "先看外表皮与切面分界：黄芪外表皮偏黄白至淡棕褐，切面皮部黄白、木部淡黄分界较明（“金井玉栏”）；甘草外表皮红棕或灰棕色，切面中心黄白、形成层环与放射状纹理（“菊花心”）突出。",
+      owner: "钟晓健（关超洪复核）", draftStatus: "已初核", draftDate: "2026-11-29",
+      source: "同组易混饮片教学对照提炼（结合药典性状与实拍样本）",
       status: "未核对", checkedBy: "", checkedDate: ""
     },
     herbs: [
       {
         name: "黄芪",
-        refSummary: "《中国药典》（一部）黄芪【饮片】性状项；本校《中药鉴定技术》（根及根茎类）",
+        refSummary: "分三类溯源：标准性状摘要（2020版药典公开条文初整）＋实拍样本观察＋教学辨认提示",
         points: [
-          { text:"呈类圆形或椭圆形厚片（或斜片），外表皮淡棕黄色或淡棕褐色，具纵皱纹。", source:"《中国药典》（一部）黄芪【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" },
-          { text:"切面皮部黄白色、木部淡黄色，色泽分界较明显（俗称“金井玉栏”），具放射状纹理及裂隙。", source:"《中国药典》（一部）黄芪【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" },
-          { text:"断面纤维性强并显粉性，老根木部中心偶呈暗褐色枯朽状或空洞。", source:"《中国药典》（一部）黄芪【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" }
+          { kind:"标准性状摘要", text:"呈类圆形或椭圆形厚片，外表皮黄白色至淡棕褐色，可见纵皱纹或纵沟；切面皮部黄白色，木部淡黄色，有放射状纹理及裂隙。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"参考《中国药典》（2020年版一部）黄芪【饮片】性状公开条文初整，待对照2025年版终审", status:"未核对", checkedBy:"", checkedDate:"" },
+          { kind:"实拍样本观察", text:"本项目实拍样本可见横切圆片及淡棕黄纵皱外皮，切面外圈浅白、内圈偏黄，部分切片木部可见细小裂隙。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"依据本项目实拍图 g01_a.jpg、q03.jpg 照片可见特征记录", status:"未核对", checkedBy:"", checkedDate:"" },
+          { kind:"教学辨认提示", text:"与甘草对照时，重点抓住黄芪外表皮偏淡棕黄（非红棕）及切面“白边黄心”（俗称“金井玉栏”）的色泽分界特征。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"同组易混饮片教学对照提炼", status:"未核对", checkedBy:"", checkedDate:"" }
         ],
         photos: [
-          { file:"img/g01_a.jpg", role:"study", view:"白底切面（学习图）", source:"本校中药鉴定实训室样品，指导教师提供（2026-01-08），已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" },
-          { file:"img/q03.jpg",   role:"quiz",  view:"实训药盘（自测图）", source:"本校中药鉴定实训室样品，团队合拍（2026-09-23），去标识化裁剪，已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" }
+          { file:"img/g01_a.jpg", role:"study", view:"白底切面（学习图）", owner:"马晋芳（提供）", source:"本校中药鉴定实训室样品（2026-01-08），已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" },
+          { file:"img/q03.jpg",   role:"quiz",  view:"实训药盘（自测图）", owner:"关超洪、钟晓健（合拍）", source:"本校中药鉴定实训室样品（2026-09-23），去标识化裁剪，已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" }
         ]
       },
       {
         name: "甘草",
-        refSummary: "《中国药典》（一部）甘草【饮片】性状项；本校《中药鉴定技术》（根及根茎类）",
+        refSummary: "分三类溯源：标准性状摘要（2020版药典公开条文初整）＋实拍样本观察＋教学辨认提示",
         points: [
-          { text:"呈类圆形或椭圆形厚片，外表皮红棕色或灰棕色，具显著纵皱纹与沟纹。", source:"《中国药典》（一部）甘草【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" },
-          { text:"切面黄白色至淡黄色，形成层环明显，射线呈典型放射状纹理（“菊花心”），有的有裂隙。", source:"《中国药典》（一部）甘草【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" },
-          { text:"切面显粉性且略具纤维性，皮部与木部色泽对比不如黄芪“白边黄心”鲜明。", source:"《中国药典》（一部）甘草【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" }
+          { kind:"标准性状摘要", text:"呈类圆形或椭圆形厚片，外表皮红棕色或灰棕色，具纵皱纹；切面略显纤维性，中心黄白色，有明显放射状纹理及形成层环。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"参考《中国药典》（2020年版一部）甘草【饮片】性状公开条文初整，待对照2025年版终审", status:"未核对", checkedBy:"", checkedDate:"" },
+          { kind:"实拍样本观察", text:"本项目实拍样本外皮呈明显红棕至棕褐色，圆片切面偏黄白、形成层环清晰，木部放射状纹理（“菊花心”）直观可见。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"依据本项目实拍图 g01_b.jpg、q06.jpg 照片可见特征记录", status:"未核对", checkedBy:"", checkedDate:"" },
+          { kind:"教学辨认提示", text:"与黄芪对照时，甘草外表皮色泽明显更偏红棕，且切面皮部与木部色泽反差不如黄芪“白边黄心”鲜明。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"同组易混饮片教学对照提炼", status:"未核对", checkedBy:"", checkedDate:"" }
         ],
         photos: [
-          { file:"img/g01_b.jpg", role:"study", view:"白底切面（学习图）", source:"本校中药鉴定实训室样品，指导教师提供（2026-01-08），已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" },
-          { file:"img/q06.jpg",   role:"quiz",  view:"实训药盘（自测图）", source:"本校中药鉴定实训室样品，团队合拍（2026-09-23），去标识化裁剪，已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" }
+          { file:"img/g01_b.jpg", role:"study", view:"白底切面（学习图）", owner:"马晋芳（提供）", source:"本校中药鉴定实训室样品（2026-01-08），已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" },
+          { file:"img/q06.jpg",   role:"quiz",  view:"实训药盘（自测图）", owner:"关超洪、钟晓健（合拍）", source:"本校中药鉴定实训室样品（2026-09-23），去标识化裁剪，已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" }
         ]
       }
     ]
@@ -147,35 +175,37 @@ const DATA = [
     short: "赤芍/白芍",
     confusers: ["黄芪", "甘草", "天花粉"],
     summary: {
-      text: "先看外皮残留与切面质感：赤芍饮片多保留棕褐色粗糙外皮，切面粉白色、放射纹粗深且常见裂隙；白芍饮片外皮多已除去，边缘光洁，切面平坦致密、射线细密且显角质样或细腻粉性。",
-      source: "依据《中国药典》（一部）对应品种【饮片】性状项整理（拟按2025年版及本校教材复核）",
+      kind: "教学辨认提示",
+      text: "先看外皮残留与切面纹理：赤芍保留棕褐色粗糙外表皮，切面皮部窄、放射纹粗深且常见裂隙；白芍多已去皮、边缘光洁，切面平整致密，可见稍隆起的细密放射状筋脉纹。",
+      owner: "钟晓健（关超洪复核）", draftStatus: "已初核", draftDate: "2026-11-29",
+      source: "同组易混饮片教学对照提炼（结合药典性状与实拍样本）",
       status: "未核对", checkedBy: "", checkedDate: ""
     },
     herbs: [
       {
         name: "赤芍",
-        refSummary: "《中国药典》（一部）赤芍【饮片】性状项；本校《中药鉴定技术》（根及根茎类）",
+        refSummary: "分三类溯源：标准性状摘要（2020版药典公开条文初整）＋实拍样本观察＋教学辨认提示",
         points: [
-          { text:"呈类圆形切片，外表皮棕褐色、粗糙，具纵沟及皱纹，外皮较厚且易脱落。", source:"《中国药典》（一部）赤芍【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" },
-          { text:"切面粉白色或粉红色，皮部窄，木部放射状纹理明显且较粗深，有的有裂隙。", source:"《中国药典》（一部）赤芍【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" },
-          { text:"断面显粉性，整体色泽较白芍偏暗，切片边缘凹凸较明显。", source:"《中国药典》（一部）赤芍【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" }
+          { kind:"标准性状摘要", text:"呈类圆形切片，外表皮棕褐色、较粗糙，具纵沟及皱纹；切面粉白色或粉红色，皮部窄，木部放射状纹理明显，有的有裂隙。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"参考《中国药典》（2020年版一部）赤芍【饮片】性状公开条文初整，待对照2025年版终审", status:"未核对", checkedBy:"", checkedDate:"" },
+          { kind:"实拍样本观察", text:"本项目实拍样本边缘多留暗褐色粗糙外皮，切片轮廓略凹凸，切面呈灰白至淡粉白色，粗放射纹与裂隙较突出。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"依据本项目实拍图 g02_a.jpg、q08.jpg 照片可见特征记录", status:"未核对", checkedBy:"", checkedDate:"" },
+          { kind:"教学辨认提示", text:"与白芍对照时，赤芍带粗糙褐皮、切面色泽偏暗、放射纹较粗深且易见裂隙，并可结合药典性状与实物质地进一步辨别。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"同组易混饮片教学对照提炼", status:"未核对", checkedBy:"", checkedDate:"" }
         ],
         photos: [
-          { file:"img/g02_a.jpg", role:"study", view:"白底切面（学习图）", source:"本校中药鉴定实训室样品，指导教师提供（2026-01-08），已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" },
-          { file:"img/q08.jpg",   role:"quiz",  view:"实训药盘（自测图）", source:"本校中药鉴定实训室样品，团队合拍（2026-09-23），去标识化裁剪，已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" }
+          { file:"img/g02_a.jpg", role:"study", view:"白底切面（学习图）", owner:"马晋芳（提供）", source:"本校中药鉴定实训室样品（2026-01-08），已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" },
+          { file:"img/q08.jpg",   role:"quiz",  view:"实训药盘（自测图）", owner:"关超洪、钟晓健（合拍）", source:"本校中药鉴定实训室样品（2026-09-23），去标识化裁剪，已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" }
         ]
       },
       {
         name: "白芍",
-        refSummary: "《中国药典》（一部）白芍【饮片】性状项；本校《中药鉴定技术》（根及根茎类）",
+        refSummary: "分三类溯源：标准性状摘要（2020版药典公开条文初整）＋实拍样本观察＋教学辨认提示",
         points: [
-          { text:"呈类圆形薄片，外表皮多已除去，表面类白色或淡红棕色，边缘较光洁整齐。", source:"《中国药典》（一部）白芍【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" },
-          { text:"切面类白色或微带棕红色，形成层环明显，射线呈细密放射状纹理。", source:"《中国药典》（一部）白芍【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" },
-          { text:"质坚实致密，切面较平坦，显角质样或细腻粉性，裂隙不如赤芍明显。", source:"《中国药典》（一部）白芍【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" }
+          { kind:"标准性状摘要", text:"呈类圆形薄片，表面淡棕红色或类白色；切面微带棕红色或类白色，形成层环明显，可见稍隆起的筋脉纹呈放射状排列。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"参考《中国药典》（2020年版一部）白芍【饮片】性状公开条文初整，待对照2025年版终审", status:"未核对", checkedBy:"", checkedDate:"" },
+          { kind:"实拍样本观察", text:"本项目实拍样本外皮已除净、边缘光洁整齐，切片呈浅黄白至淡棕白色，切面平坦致密，细密放射纹清晰。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"依据本项目实拍图 g02_b.jpg、q01.jpg 照片可见特征记录", status:"未核对", checkedBy:"", checkedDate:"" },
+          { kind:"教学辨认提示", text:"与赤芍对照时，白芍原药材多经水煮去皮，切片边缘光洁、切面致密平坦且少见粗大裂隙，并可结合药典性状与实物质地进一步辨别。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"参考白芍药材性状及同组易混饮片教学对照提炼", status:"未核对", checkedBy:"", checkedDate:"" }
         ],
         photos: [
-          { file:"img/g02_b.jpg", role:"study", view:"白底切面（学习图）", source:"本校中药鉴定实训室样品，指导教师提供（2026-01-08），已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" },
-          { file:"img/q01.jpg",   role:"quiz",  view:"实训药盘（自测图）", source:"本校中药鉴定实训室样品，团队合拍（2026-09-23），去标识化裁剪，已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" }
+          { file:"img/g02_b.jpg", role:"study", view:"白底切面（学习图）", owner:"马晋芳（提供）", source:"本校中药鉴定实训室样品（2026-01-08），已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" },
+          { file:"img/q01.jpg",   role:"quiz",  view:"实训药盘（自测图）", owner:"关超洪、钟晓健（合拍）", source:"本校中药鉴定实训室样品（2026-09-23），去标识化裁剪，已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" }
         ]
       }
     ]
@@ -185,35 +215,37 @@ const DATA = [
     short: "葛根/粉葛",
     confusers: ["山药", "天花粉", "白芍"],
     summary: {
-      text: "核心看纤维性与粉性比例：葛根饮片色偏浅黄棕、切面粗糙多粗硬纵行纤维、粉性弱；粉葛饮片整体更洁白、切面较平坦细腻、富粉性且纤维少，表面常附细腻白粉。",
-      source: "依据《中国药典》（一部）对应品种【饮片】性状项整理（拟按2025年版及本校教材复核）",
+      kind: "教学辨认提示",
+      text: "核心看色泽与切面纤维纹理：葛根方丁色偏灰黄棕、粗纤维纹理明显、表面较粗糙；粉葛方丁色泽更洁白、切面外观细腻呈浅白粉质感，横切面有时可见浅棕色同心性环纹。",
+      owner: "钟晓健（关超洪复核）", draftStatus: "已初核", draftDate: "2026-11-29",
+      source: "同组易混饮片教学对照提炼（结合药典性状与实拍样本）",
       status: "未核对", checkedBy: "", checkedDate: ""
     },
     herbs: [
       {
         name: "葛根",
-        refSummary: "《中国药典》（一部）葛根【饮片】性状项；本校《中药鉴定技术》（根及根茎类）",
+        refSummary: "分三类溯源：标准性状摘要（2020版药典公开条文初整）＋实拍样本观察＋教学辨认提示",
         points: [
-          { text:"呈不规则厚片、粗丝或方形小块，表面浅黄棕色至黄白色，整体色泽较粉葛偏深。", source:"《中国药典》（一部）葛根【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" },
-          { text:"切面可见由纤维构成的明显纵纹或同心性环纹，表面粗糙、边缘多毛刺状纤维。", source:"《中国药典》（一部）葛根【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" },
-          { text:"纤维性强，质韧不易碎，粉性明显弱于粉葛。", source:"《中国药典》（一部）葛根【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" }
+          { kind:"标准性状摘要", text:"呈不规则厚片、粗丝或边长 0.5–1.2 cm 方块，切面浅黄棕色至棕黄色；质韧，纤维性强。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"参考《中国药典》（2020年版一部）葛根【饮片】及【性状】公开条文初整，待对照2025年版终审", status:"未核对", checkedBy:"", checkedDate:"" },
+          { kind:"实拍样本观察", text:"本项目实拍样本为灰黄棕色方形小块，切块表面粗纤维纹理明显，边角常可见毛刺状纤维丝外观。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"依据本项目实拍图 g03_a.jpg、q02.jpg 照片可见特征记录", status:"未核对", checkedBy:"", checkedDate:"" },
+          { kind:"教学辨认提示", text:"与粉葛对照时，葛根色泽偏深、粗纤维纹理远较粉葛突出，实际辨认时可进一步结合药典性状与实物质地复核。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"同组易混饮片教学对照提炼", status:"未核对", checkedBy:"", checkedDate:"" }
         ],
         photos: [
-          { file:"img/g03_a.jpg", role:"study", view:"白底切块（学习图）", source:"本校中药鉴定实训室样品，指导教师提供（2025-12-30），已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" },
-          { file:"img/q02.jpg",   role:"quiz",  view:"实训药盘（自测图）", source:"本校中药鉴定实训室样品，团队合拍（2026-09-23），去标识化裁剪，已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" }
+          { file:"img/g03_a.jpg", role:"study", view:"白底切块（学习图）", owner:"马晋芳（提供）", source:"本校中药鉴定实训室样品（2025-12-30），已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" },
+          { file:"img/q02.jpg",   role:"quiz",  view:"实训药盘（自测图）", owner:"关超洪、钟晓健（合拍）", source:"本校中药鉴定实训室样品（2026-09-23），去标识化裁剪，已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" }
         ]
       },
       {
         name: "粉葛",
-        refSummary: "《中国药典》（一部）粉葛【饮片】性状项；本校《中药鉴定技术》（根及根茎类）",
+        refSummary: "分三类溯源：标准性状摘要（2020版药典公开条文初整）＋实拍样本观察＋教学辨认提示",
         points: [
-          { text:"呈不规则厚片或方形小块，外皮已除去，色泽较葛根更洁白（呈白色或淡黄白色）。", source:"《中国药典》（一部）粉葛【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" },
-          { text:"切面较平坦细腻，可见淡棕色同心性环纹，但纹理不如葛根粗硬突出。", source:"《中国药典》（一部）粉葛【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" },
-          { text:"富粉性、纤维少，表面常附细腻白色粉末，断面较整齐。", source:"《中国药典》（一部）粉葛【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" }
+          { kind:"标准性状摘要", text:"呈不规则厚片或立方块状，表面黄白色或淡棕色；切面黄白色，横切面有时可见浅棕色同心性环纹，纵切面可见数条纵纹，富粉性。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"参考《中国药典》（2020年版一部）粉葛【饮片】及【性状】公开条文初整，待对照2025年版终审", status:"未核对", checkedBy:"", checkedDate:"" },
+          { kind:"实拍样本观察", text:"本项目实拍样本为较洁白的方形切块，表面平整、呈浅白粉质外观，仅隐约可见淡色纤维纹路。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"依据本项目实拍图 g03_b.jpg、q10.jpg 照片可见特征记录", status:"未核对", checkedBy:"", checkedDate:"" },
+          { kind:"教学辨认提示", text:"与葛根对照时，粉葛外观更洁白规整、少见杂乱的毛刺状纤维，实际辨认时可进一步结合药典性状与实物质地复核。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"同组易混饮片教学对照提炼", status:"未核对", checkedBy:"", checkedDate:"" }
         ],
         photos: [
-          { file:"img/g03_b.jpg", role:"study", view:"白底切块（学习图）", source:"本校中药鉴定实训室样品，指导教师提供（2025-12-30），已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" },
-          { file:"img/q10.jpg",   role:"quiz",  view:"实训药盘（自测图）", source:"本校中药鉴定实训室样品，团队合拍（2026-09-23），去标识化裁剪，已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" }
+          { file:"img/g03_b.jpg", role:"study", view:"白底切块（学习图）", owner:"马晋芳（提供）", source:"本校中药鉴定实训室样品（2025-12-30），已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" },
+          { file:"img/q10.jpg",   role:"quiz",  view:"实训药盘（自测图）", owner:"关超洪、钟晓健（合拍）", source:"本校中药鉴定实训室样品（2026-09-23），去标识化裁剪，已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" }
         ]
       }
     ]
@@ -223,35 +255,37 @@ const DATA = [
     short: "山药/天花粉",
     confusers: ["粉葛", "白芍", "葛根"],
     summary: {
-      text: "紧盯切面有无黄色筋脉小点：山药饮片切面洁白、均匀细腻，无明显黄色导管孔点；天花粉饮片切面略偏淡黄白，可见散在的黄色筋脉小点（纵切面见黄色条纹），质地略粗糙。",
-      source: "依据《中国药典》（一部）对应品种【饮片】性状项整理（拟按2025年版及本校教材复核）",
+      kind: "教学辨认提示",
+      text: "紧盯切面有无黄色木质部小孔：山药切片洁白平整、呈较均匀的粉质外观，无明显黄色大导管孔；天花粉切片略偏微黄，切面纹理及黄色木质部小孔（略呈放射状排列）较明显。",
+      owner: "钟晓健（关超洪复核）", draftStatus: "已初核", draftDate: "2026-11-29",
+      source: "同组易混饮片教学对照提炼（结合药典性状与实拍样本）",
       status: "未核对", checkedBy: "", checkedDate: ""
     },
     herbs: [
       {
         name: "山药",
-        refSummary: "《中国药典》（一部）山药【饮片】性状项；本校《中药鉴定技术》（根及根茎类）",
+        refSummary: "分三类溯源：标准性状摘要（2020版药典公开条文初整）＋实拍样本观察＋教学辨认提示",
         points: [
-          { text:"呈类圆形或不规则厚片，外皮多已除去，边缘光滑，表面白色或黄白色。", source:"《中国药典》（一部）山药【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" },
-          { text:"切面洁白、平整细腻，无明显散在的黄色筋脉小点或导管孔洞。", source:"《中国药典》（一部）山药【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" },
-          { text:"富粉性，质坚实而脆，断面呈均匀细腻的白色粉质状。", source:"《中国药典》（一部）山药【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" }
+          { kind:"标准性状摘要", text:"呈类圆形或不规则厚片，外皮多已除去，表面白色或黄白色，切面白色、富粉性，质坚实而脆。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"参考《中国药典》（2020年版一部）山药【饮片】及【性状】公开条文初整，待对照2025年版终审", status:"未核对", checkedBy:"", checkedDate:"" },
+          { kind:"实拍样本观察", text:"本项目实拍样本呈洁白至乳白色圆片及半圆片，边缘光洁，实拍切面呈较均匀的粉质外观，无明显黄色大导管孔洞。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"依据本项目实拍图 g04_a.jpg、q09.jpg 照片可见特征记录", status:"未核对", checkedBy:"", checkedDate:"" },
+          { kind:"教学辨认提示", text:"与天花粉对照时，山药切面色泽更洁白均匀，无天花粉那样明显的切面纹理及黄色木质部小孔。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"同组易混饮片教学对照提炼", status:"未核对", checkedBy:"", checkedDate:"" }
         ],
         photos: [
-          { file:"img/g04_a.jpg", role:"study", view:"白底切面（学习图）", source:"本校中药鉴定实训室样品，指导教师提供（2026-01-08），已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" },
-          { file:"img/q09.jpg",   role:"quiz",  view:"实训药盘（自测图）", source:"本校中药鉴定实训室样品，团队合拍（2026-09-23），去标识化裁剪，已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" }
+          { file:"img/g04_a.jpg", role:"study", view:"白底切面（学习图）", owner:"马晋芳（提供）", source:"本校中药鉴定实训室样品（2026-01-08），已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" },
+          { file:"img/q09.jpg",   role:"quiz",  view:"实训药盘（自测图）", owner:"关超洪、钟晓健（合拍）", source:"本校中药鉴定实训室样品（2026-09-23），去标识化裁剪，已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" }
         ]
       },
       {
         name: "天花粉",
-        refSummary: "《中国药典》（一部）天花粉【饮片】性状项；本校《中药鉴定技术》（根及根茎类）",
+        refSummary: "分三类溯源：标准性状摘要（2020版药典公开条文初整）＋实拍样本观察＋教学辨认提示",
         points: [
-          { text:"呈类圆形或不规则厚片（或块片），外皮多已除去，偶留淡黄棕色外皮，表面类白色或微黄。", source:"《中国药典》（一部）天花粉【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" },
-          { text:"切面白色或淡黄色，可见散在的黄色筋脉小点（导管小孔），纵切面具黄色条纹。", source:"《中国药典》（一部）天花粉【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" },
-          { text:"富粉性但断面略粗糙，色泽和质地均匀度不如山药洁白细腻。", source:"《中国药典》（一部）天花粉【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" }
+          { kind:"标准性状摘要", text:"呈类圆形、半圆形或不规则厚片，表面黄白色或淡棕黄色；切面白色或淡黄色，可见黄色木质部小孔（略呈放射状排列），质坚实、富粉性。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"参考《中国药典》（2020年版一部）天花粉【饮片】性状公开条文初整，待对照2025年版终审", status:"未核对", checkedBy:"", checkedDate:"" },
+          { kind:"实拍样本观察", text:"本项目实拍样本呈类白至微黄色不规则厚片，多片横切面纹理及散在的淡黄色木质部小孔较明显。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"依据本项目实拍图 g04_b.jpg、q05.jpg 照片可见特征记录", status:"未核对", checkedBy:"", checkedDate:"" },
+          { kind:"教学辨认提示", text:"与山药对照时，重点观察横切面是否具黄色木质部小孔（原药材纵剖面可见黄色条纹，饮片主要观横切面），且色泽略偏微黄。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"参考药材性状及同组易混饮片教学对照提炼", status:"未核对", checkedBy:"", checkedDate:"" }
         ],
         photos: [
-          { file:"img/g04_b.jpg", role:"study", view:"白底切面（学习图）", source:"本校中药鉴定实训室样品，指导教师提供（2026-01-08），已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" },
-          { file:"img/q05.jpg",   role:"quiz",  view:"实训药盘（自测图）", source:"本校中药鉴定实训室样品，团队合拍（2026-09-23），去标识化裁剪，已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" }
+          { file:"img/g04_b.jpg", role:"study", view:"白底切面（学习图）", owner:"马晋芳（提供）", source:"本校中药鉴定实训室样品（2026-01-08），已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" },
+          { file:"img/q05.jpg",   role:"quiz",  view:"实训药盘（自测图）", owner:"关超洪、钟晓健（合拍）", source:"本校中药鉴定实训室样品（2026-09-23），去标识化裁剪，已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" }
         ]
       }
     ]
@@ -261,95 +295,132 @@ const DATA = [
     short: "麦冬/太子参",
     confusers: ["黄芪", "甘草", "葛根"],
     summary: {
-      text: "先比长宽比例与半透明感：麦冬呈短粗饱满纺锤形、具细密纵皱纹及半透明感、质柔韧；太子参呈细长瘦削纺锤或细条形、表面较光滑具须根痕、质硬而脆易折断。",
-      source: "依据《中国药典》（一部）对应品种【饮片】性状项整理（拟按2025年版及本校教材复核）",
+      kind: "教学辨认提示",
+      text: "先比长宽比例与表面纵纹：麦冬呈短粗饱满纺锤形、细纵纹密且略具半透明光泽外观；太子参呈细长瘦削条形或细纺锤形、表面较光滑具须根痕及顶端茎痕，实际鉴别可结合药典性状与实物质地进一步辨别。",
+      owner: "钟晓健（关超洪复核）", draftStatus: "已初核", draftDate: "2026-11-29",
+      source: "同组易混饮片教学对照提炼（结合药典性状与实拍样本）",
       status: "未核对", checkedBy: "", checkedDate: ""
     },
     herbs: [
       {
         name: "麦冬",
-        refSummary: "《中国药典》（一部）麦冬【饮片】性状项；本校《中药鉴定技术》（根及根茎类）",
+        refSummary: "分三类溯源：标准性状摘要（2020版药典公开条文初整）＋实拍样本观察＋教学辨认提示",
         points: [
-          { text:"呈饱满纺锤形（多整用或轧扁），两端略尖、中部膨大，整体较太子参短粗肥厚。", source:"《中国药典》（一部）麦冬【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" },
-          { text:"表面黄白色或淡黄色，具细密纵皱纹，呈现较明显的半透明光泽感。", source:"《中国药典》（一部）麦冬【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" },
-          { text:"质柔韧，实训中结合剖面可见半透明角质样断面及细小中柱。", source:"《中国药典》（一部）麦冬【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" }
+          { kind:"标准性状摘要", text:"呈纺锤形，两端略尖，长 1.5–3 cm，直径 0.3–0.6 cm；表面黄白色或淡黄色，有细纵纹；质柔韧，断面黄白色、半透明，中柱细小。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"参考《中国药典》（2020年版一部）麦冬【性状】公开条文初整，待对照2025年版终审", status:"未核对", checkedBy:"", checkedDate:"" },
+          { kind:"实拍样本观察", text:"本项目实拍样本为整粒饱满纺锤形块根，短粗肥厚，表面淡黄褐至黄白色、细密纵皱纹清晰，略具半透明光泽外观。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"依据本项目实拍图 g05_a.jpg、q07.jpg 照片可见特征记录", status:"未核对", checkedBy:"", checkedDate:"" },
+          { kind:"教学辨认提示", text:"与太子参对照时，麦冬体态明显更短粗饱满、细纵纹密且具半透明外观，并可结合药典性状与实物质地进一步辨别。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"同组易混饮片教学对照提炼", status:"未核对", checkedBy:"", checkedDate:"" }
         ],
         photos: [
-          { file:"img/g05_a.jpg", role:"study", view:"白底整体（学习图）", source:"本校中药鉴定实训室样品，指导教师提供（2025-12-24），已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" },
-          { file:"img/q07.jpg",   role:"quiz",  view:"实训药盘（自测图）", source:"本校中药鉴定实训室样品，团队合拍（2026-09-23），去标识化裁剪，已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" }
+          { file:"img/g05_a.jpg", role:"study", view:"白底整体（学习图）", owner:"马晋芳（提供）", source:"本校中药鉴定实训室样品（2025-12-24），已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" },
+          { file:"img/q07.jpg",   role:"quiz",  view:"实训药盘（自测图）", owner:"关超洪、钟晓健（合拍）", source:"本校中药鉴定实训室样品（2026-09-23），去标识化裁剪，已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" }
         ]
       },
       {
         name: "太子参",
-        refSummary: "《中国药典》（一部）太子参【饮片】性状项；本校《中药鉴定技术》（根及根茎类）",
+        refSummary: "分三类溯源：标准性状摘要（2020版药典公开条文初整）＋实拍样本观察＋教学辨认提示",
         points: [
-          { text:"呈细长纺锤形或细长条形，稍弯曲，较麦冬更细长瘦削。", source:"《中国药典》（一部）太子参【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" },
-          { text:"表面黄白色或灰黄色，较光滑，微有纵皱纹，可见凹陷的须根痕及顶端残留茎痕。", source:"《中国药典》（一部）太子参【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" },
-          { text:"质硬而脆、易折断（不如麦冬柔韧），断面平坦呈淡黄白色。", source:"《中国药典》（一部）太子参【饮片】性状项；本校《中药鉴定技术》", status:"未核对", checkedBy:"", checkedDate:"" }
+          { kind:"标准性状摘要", text:"呈细长纺锤形或细长条形，稍弯曲，长 3–10 cm，直径 0.2–0.6 cm；表面黄白色，较光滑，微有纵皱纹，凹陷处有须根痕，顶端有茎痕；质硬而脆，断面平坦、淡黄白色、角质样。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"参考《中国药典》（2020年版一部）太子参【性状】公开条文初整，待对照2025年版终审", status:"未核对", checkedBy:"", checkedDate:"" },
+          { kind:"实拍样本观察", text:"本项目实拍样本呈细长瘦削条状或细纺锤形，稍有弯曲，表面灰黄至淡黄白色、较光滑，可见细小须根痕。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"依据本项目实拍图 g05_b.jpg、q04.jpg 照片可见特征记录", status:"未核对", checkedBy:"", checkedDate:"" },
+          { kind:"教学辨认提示", text:"与麦冬对照时，太子参明显更细长瘦削、表面光滑且少半透明光泽外观，并可结合药典性状与实物质地进一步辨别。", owner:"钟晓健（关超洪复核）", draftStatus:"已初核", draftDate:"2026-11-29", source:"同组易混饮片教学对照提炼", status:"未核对", checkedBy:"", checkedDate:"" }
         ],
         photos: [
-          { file:"img/g05_b.jpg", role:"study", view:"白底整体（学习图）", source:"本校中药鉴定实训室样品，指导教师提供（2025-12-24），已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" },
-          { file:"img/q04.jpg",   role:"quiz",  view:"实训药盘（自测图）", source:"本校中药鉴定实训室样品，团队合拍（2026-09-23），去标识化裁剪，已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" }
+          { file:"img/g05_b.jpg", role:"study", view:"白底整体（学习图）", owner:"马晋芳（提供）", source:"本校中药鉴定实训室样品（2025-12-24），已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" },
+          { file:"img/q04.jpg",   role:"quiz",  view:"实训药盘（自测图）", owner:"关超洪、钟晓健（合拍）", source:"本校中药鉴定实训室样品（2026-09-23），去标识化裁剪，已获公开展示许可", status:"已核对", checkedBy:"马晋芳", checkedDate:"2026-11-27" }
         ]
       }
     ]
   }
 ];
 
-/* 独立职业素养微模块：证据边界判断情境题（识药·求真·守责） */
+/* 独立职业素养微模块：证据边界判断情境题（已完成一级初核，待指导教师终审） */
 const BOUNDARY_QS = [
   {
-    tag: "情境1 · 拍摄条件与证据不足",
-    stem: "课后同学发来一张在昏暗灯光下远距离拍摄的白色圆片照片，色泽偏黄、切面纹理模糊，请你在聊天里直接帮他定论“这是山药还是天花粉”。最恰当的做法是？",
+    tag: "情境1 · 光照色偏与修图边界",
+    stem: "同学在暖黄台灯下拍了一张白色厚片远景图，画面偏黄、切面细微孔点模糊，让你确认是不是山药。最符合中药性状鉴别规范的做法是？",
     opts: [
-      "凭整体偏白的大致印象，直接回复“这是山药”",
-      "图像光照色偏且细节不足，应说明证据不足，不作结论，建议补拍清晰切面并结合实物核对",
-      "看哪一味平时更常见，先猜一个让同学记下来"
+      { text:"用手机把照片调白并拉高锐度后再观察切面，若仍未见明显黄色孔点即可确认为山药饮片。", ok:false },
+      { text:"指出暖光色偏且切面细节丢失，单图难以排除天花粉，建议自然光近距补拍并结合实物核对。", ok:true },
+      { text:"对照本工具山药白底标准图反复比对片形与边缘光洁度，只要轮廓相符就可先按山药记录。", ok:false }
     ],
-    ans: 1,
-    exp: "中药性状鉴别中，色泽与切面细微结构（如天花粉的黄色筋脉小点）受拍摄光线、清晰度影响极大。面对模糊或偏色单图，明确“证据不足、不妄下结论”是守责底线。"
+    exp: "暖光色偏会掩盖天花粉横切面的黄色木质部小孔，而调色、锐化等修图操作会人为改变饮片真实色泽与纹理，造成性状失真。面对成像证据不足的照片，应先指出证据边界并要求规范复核。",
+    owner: "钟晓健（关超洪复核）", draftStatus: "已初核", draftDate: "2026-11-29",
+    source: "职业素养情境设计（已完成团队编制与一级初核，待指导教师终审）",
+    status: "未核对", checkedBy: "", checkedDate: ""
   },
   {
-    tag: "情境2 · 单图观察与多维实物鉴别",
-    stem: "在实训室遇到一批切碎的小块白色饮片，仅从外观照片上看粉性都很强、难以区分是否为山药或天花粉。下列哪项做法最符合专业规范？",
+    tag: "情境2 · 形态特征残缺与多维鉴别",
+    stem: "实训桌上有一批碎裂的白色粉性外观饮片小块，外皮已去净、横切面不完整，外观与山药、天花粉、粉葛都较接近。最恰当的专业处置是？",
     opts: [
-      "仅凭网页标准图反复比对，直到挑出一个最像的名字为止",
-      "明确照片仅作形态观察辅助，应综合实物气味、质地、尝味及标准检验方法，必要时请指导教师复核",
-      "把图片调高对比度和饱和度，再重新用肉眼猜一次"
+      { text:"挑选其中相对完整的大块反复放大观察，只要切面洁白细腻且外观均匀，即可直接定名为山药。", ok:false },
+      { text:"使用常见识图软件在不同角度连拍三次，若两次以上返回相同药名即可将该结果作为定论。", ok:false },
+      { text:"认定单一外观证据不足，应在专业指导下结合适用的性状鉴别方法及法定检验进一步核实复核。", ok:true }
     ],
-    ans: 1,
-    exp: "饮片鉴别不能脱离实物“眼看、手摸、鼻闻、口尝”及药典检验规范；对图片做美颜调色更会造成性状失真。看图工具的作用是强化特征记忆，而非替代专业质量判定。"
+    exp: "饮片破碎后关键切面特征（如导管小孔、同心性环纹）常发生残缺，单靠静态图像或软件识图均无法替代专业判定；实际鉴别须在专业指导下结合适用的性状鉴别方法及法定检验，切忌对品名不明饮片随意尝试或凭印象定论。",
+    owner: "钟晓健（关超洪复核）", draftStatus: "已初核", draftDate: "2026-11-29",
+    source: "职业素养情境设计（已完成团队编制与一级初核，待指导教师终审）",
+    status: "未核对", checkedBy: "", checkedDate: ""
   },
   {
-    tag: "情境3 · 审校状态意识与溯源复核",
-    stem: "使用本工具复习时，发现某组饮片实拍图已标注“已核对”，但对应文字观察要点仍显示“待审校”。当你准备将内容写入实训报告时，应如何处理？",
+    tag: "情境3 · 分级审校状态与标准版本核查",
+    stem: "整理实训报告时，看到本工具中某饮片的实拍图已标“已终审”，但文字观察要点仍标“已初核·待终审（2020版初整）”。最严谨的做法是？",
     opts: [
-      "只要图片已核对，文字要点肯定也完全准确，直接整段抄入报告",
-      "意识到图像核对与文字审校相互独立，应查阅最新《中国药典》饮片项或本校教材逐条核对后再引用",
-      "自己凭感觉把文字改写得更通顺，不再查对任何专业标准"
+      { text:"实拍图已经教师终审且文字与照片吻合，可直接将文字要点作为2025年版药典结论抄入报告。", ok:false },
+      { text:"仅借助已终审实拍图强化形态记忆，文字引用则亲自查对现行2025年版《中国药典》原文后再写。", ok:true },
+      { text:"为避免版本表述不一致，引用时统一省略药典年份，只笼统注明“参考《中国药典》”即可。", ok:false }
     ],
-    ans: 1,
-    exp: "分类审校机制的价值正是防止“以图代文”的盲目信任：未完成专业审校的文字条目仍处于待复核状态，养成回查药典与教材原文的习惯，才是“求真”的职业素养。"
+    exp: "分级分类审校将“图像品名终审”与“文字条文终审”分开管理，旨在防止“以图代文”；同时标准引用不可省略版本年份。遇待终审条目时回查现行有效药典原文，是“求真”的专业习惯。",
+    owner: "钟晓健（关超洪复核）", draftStatus: "已初核", draftDate: "2026-11-29",
+    source: "职业素养情境设计（已完成团队编制与一级初核，待指导教师终审）",
+    status: "未核对", checkedBy: "", checkedDate: ""
   }
 ];
 
-/* 真实版本迭代记录（用于资料来源页展示与答辩溯源） */
+/* 真实版本迭代记录 */
 const CHANGELOG = [
   { ver:"v0.1", note:"搭建纯静态移动网页基础框架，实现并排对照、看图自测、资料来源三大核心模块与审校校验逻辑。" },
   { ver:"v1.0", note:"首轮扩充至根及根茎类 5 组 10 味、20 张双场景实拍图（标准化白底学习图 + 去标签实训药盘自测图），完成图像轻量化与分类审校统计。" },
   { ver:"v1.1", note:"针对真机实测暴露的“同组二选一排除法猜题”漏洞，升级为隐藏组别 4 选 1 随机盲测，并加入图片加载占位与下一张图后台预加载。" },
-  { ver:"v1.2", note:"引入形态相似性定向干扰项、每组核心鉴别速览（纳入独立审校）、题后“返回本组对照”闭环、独立“证据边界判断”职业素养情境题及可折叠逐条溯源表。" }
+  { ver:"v1.2", note:"引入形态相似性定向干扰项、每组核心鉴别速览、题后“返回本组对照”闭环、独立“证据边界情境”模块及可折叠逐条溯源表。" },
+  { ver:"v1.2.1", note:"修复“返回本组对照”后再切回自测重置进度的缺陷（保留轮次并锁定原题防重复计分）；移除未核实教材占位，将情境题纳入统一审校统计。" },
+  { ver:"v1.2.2", note:"修正多处性状描述细节、均衡情境题选项字数并随机乱序，重构底部胶囊标签页脚排版。" },
+  { ver:"v1.2.3", note:"落地实名责任分工，将文字内容严格区分为“标准性状摘要”“实拍样本观察”“教学辨认提示”三类，精准剥离药材与饮片表述差异。" },
+  { ver:"v1.2.4", note:"补齐程序级二级分级校验逻辑（文字资源须同时满足一级初核与二级终审及来源完整，方可判定为已终审）；新增图片加载失败提示与单图重试机制；严控实拍观察措辞于照片可视特征，并将鉴别提示规范为“在专业指导下结合适用的性状鉴别方法及法定检验”。" }
 ];
 
-/* ===================== 逻辑与校验层 ===================== */
+/* ===================== 逻辑与分级校验层 ===================== */
 const $ = id => document.getElementById(id);
 const app = $("app");
 const preloaded = new Set();
-let view = "compare", cur = 0, quizMode = "mix6", qs = [], qi = 0, score = 0;
+let view = "compare", cur = 0, quizMode = "mix6", qs = [], qi = 0, score = 0, fromQuiz = false;
 
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function checked(o){return o.status==="已核对" && !!o.checkedBy && !!o.checkedDate && !(("role" in o) && !o.file);}
-function badge(o){return checked(o)?'<span class="badge b-yes">已核对</span>':'<span class="badge b-pend">待审校</span>';}
+
+// 一级校验（文字类资源：学生编制与初核）
+function draftChecked(o){
+  if(!o || ("role" in o)) return false;
+  return o.draftStatus === "已初核" && !!o.owner && !!o.draftDate && !!o.source;
+}
+// 二级校验（完整终审：实拍图像与文字资源分轨校验）
+function checked(o){
+  if(!o || !o.source || !o.owner) return false;
+  const teacherOk = o.status === "已核对" && !!o.checkedBy && !!o.checkedDate;
+  if("role" in o){
+    // 实拍图像：须具备有效文件路径、来源、采集责任人及教师终审记录
+    return !!o.file && teacherOk;
+  }
+  // 文字类资源（观察要点/核心鉴别速览/情境题）：须同时通过一级学生初核与二级教师终审
+  return draftChecked(o) && teacherOk;
+}
+function badge(o){
+  if(checked(o)) return '<span class="badge b-yes">已终审</span>';
+  if(!("role" in o) && draftChecked(o)) return '<span class="badge b-draft">已初核·待终审</span>';
+  return '<span class="badge b-pend">待初核</span>';
+}
+function kindTag(k){
+  if(k==="标准性状摘要") return '<span class="ktag k-std">标准摘要</span>';
+  if(k==="实拍样本观察") return '<span class="ktag k-obs">样本观察</span>';
+  return '<span class="ktag k-tip">对照提示</span>';
+}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function preload(url){
   if(!url || preloaded.has(url)) return;
@@ -363,23 +434,41 @@ function ph(label){
 }
 function pic(p,label,cap){
   const src=p.file||ph(label);
-  return `<figure><div class="img-box"><img class="zm" src="${esc(src)}" alt="${esc(label)}" data-cap="${esc(cap)}" decoding="async"></div><figcaption>${esc(p.view)} ${badge(p)}</figcaption></figure>`;
+  return `<figure><div class="img-box"><img class="zm" src="${esc(src)}" data-src="${esc(src)}" alt="${esc(label)}" data-cap="${esc(cap)}" decoding="async"><div class="img-err"><span>图片加载失败，请检查网络后重试</span><button type="button" class="img-retry">重试加载</button></div></div><figcaption>${esc(p.view)} ${badge(p)}</figcaption></figure>`;
 }
 function bindImgLoad(nextUrls){
-  const imgs = Array.from(app.querySelectorAll(".img-box img"));
-  let done = 0;
+  const boxes = Array.from(app.querySelectorAll(".img-box"));
+  let settled = 0;
   const kickPreload = ()=>{
-    done++;
-    if(done >= imgs.length && nextUrls && nextUrls.length) nextUrls.forEach(preload);
+    settled++;
+    if(settled >= boxes.length && nextUrls && nextUrls.length) nextUrls.forEach(preload);
   };
-  imgs.forEach(im=>{
-    const mark = ()=>{ im.parentElement && im.parentElement.classList.add("loaded"); kickPreload(); };
-    if(im.complete && im.naturalWidth > 0) mark();
-    else { im.addEventListener("load", mark, {once:true}); im.addEventListener("error", mark, {once:true}); }
+  boxes.forEach(box=>{
+    const im = box.querySelector("img");
+    const retryBtn = box.querySelector(".img-retry");
+    let counted = false;
+    const doneOnce = ()=>{ if(!counted){ counted = true; kickPreload(); } };
+    const onLoad = ()=>{ box.classList.remove("load-err"); box.classList.add("loaded"); doneOnce(); };
+    const onErr  = ()=>{ box.classList.remove("loaded"); box.classList.add("load-err"); doneOnce(); };
+    im.addEventListener("load", onLoad);
+    im.addEventListener("error", onErr);
+    if(im.complete){
+      if(im.naturalWidth > 0) onLoad();
+      else onErr();
+    }
+    if(retryBtn){
+      retryBtn.onclick = e => {
+        e.stopPropagation();
+        box.classList.remove("load-err", "loaded");
+        const base = im.dataset.src || im.src;
+        const sep = base.includes("?") ? "&" : "?";
+        im.src = base.startsWith("data:") ? base : `${base}${sep}r=${Date.now()}`;
+      };
+    }
   });
 }
 function allItems(){
-  const photos=[], points=[], summaries=[];
+  const photos=[], points=[], summaries=[], cases=BOUNDARY_QS.slice();
   DATA.forEach(g=>{
     if(g.summary) summaries.push(g.summary);
     g.herbs.forEach(h=>{
@@ -387,90 +476,104 @@ function allItems(){
       h.points.forEach(x=>points.push(x));
     });
   });
-  return {all:[...photos,...points,...summaries], photos, points, summaries};
+  return {all:[...photos,...points,...summaries,...cases], photos, points, summaries, cases};
 }
 
 function renderNotice(){
-  const {all, photos, points, summaries} = allItems();
+  const {all, photos, points, summaries, cases} = allItems();
   const okP = photos.filter(checked).length;
-  const okPt = points.filter(checked).length;
-  const okS = summaries.filter(checked).length;
-  const unAll = all.length - (okP + okPt + okS);
+  const textItems = [...points, ...summaries, ...cases];
+  const draftText = textItems.filter(draftChecked).length;
+  const okText = textItems.filter(checked).length;
   const el = $("notice");
-  if(unAll > 0){
+  if(okP < photos.length || okText < textItems.length){
     el.className = "warn";
     if(okP === photos.length){
-      el.textContent = `审校进度：实拍图像 ${okP}/${photos.length} 项已核对；观察要点（${points.length-okPt}条）与鉴别速览（${summaries.length-okS}条）待教师对照2025年版药典饮片项及本校教材终审。`;
+      el.textContent = `分级审校状态：实拍图像 ${okP}/${photos.length} 项已终审；文字与情境题 ${draftText}/${textItems.length} 项已完成一级初核，待指导教师终审（${okText}/${textItems.length}）。`;
     }else{
-      el.textContent = `审校进度：本页尚有 ${unAll} 项图文待教师审校，请结合药典饮片项与教材复核。`;
+      el.textContent = `分级审校状态：尚有部分图像与文字内容处于待审校流程，请结合现行药典复核。`;
     }
   }else{
     el.className = "okbar";
-    el.textContent = `全部 ${all.length} 项实拍图、观察要点与鉴别速览均已完成教师审校并记录出处。仅供课后辅助学习，不作质量判定依据。`;
+    el.textContent = `全库 ${all.length} 项资源均已完成分级初核与指导教师终审并记录出处。仅供课后辅助学习，不作质量判定依据。`;
   }
 }
 
 function switchTab(nextView){
   view = nextView;
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on", x.dataset.v===view));
-  if(view==="quiz") buildQuiz();
+  if(view === "quiz"){
+    if(!qs.length || (!fromQuiz && quizMode === "cur1" && qs[0] && qs[0].gIdx !== cur)){
+      buildQuiz();
+    }
+    fromQuiz = false;
+  }
   render();
   window.scrollTo(0,0);
 }
 
 function renderCompare(){
   const g = DATA[cur];
-  let h = `<div class="pills">${DATA.map((x,i)=>`<button class="pill${i===cur?" on":""}" data-g="${i}">${i+1}. ${esc(x.short)}</button>`).join("")}</div>
+  const resumeBanner = (fromQuiz && qs.length && qi < qs.length)
+    ? `<div class="resume-bar"><span>正在回看对照 · 已保留当前自测进度（第 ${qi+1}/${qs.length} 题）</span><button id="resumeQuiz">继续自测 →</button></div>`
+    : "";
+  let h = resumeBanner + `<div class="pills">${DATA.map((x,i)=>`<button class="pill${i===cur?" on":""}" data-g="${i}">${i+1}. ${esc(x.short)}</button>`).join("")}</div>
   <p class="meta">当前：<b>${esc(g.title)}</b> · 点击图片可放大观察切面与表面细节。</p>
-  <div class="keybox"><b>核心鉴别速览</b> ${badge(g.summary)}<br>${esc(g.summary.text)}</div>
+  <div class="keybox"><b>核心鉴别速览</b> ${kindTag(g.summary.kind)}${badge(g.summary)}<br>${esc(g.summary.text)}</div>
   <div class="pair">`;
   g.herbs.forEach(hb=>{
     h += `<section class="card"><h2>${esc(hb.name)}</h2>`;
     hb.photos.filter(p=>p.role==="study").forEach(p=>{
       h += pic(p, hb.name+" "+p.view, hb.name+" · "+p.view+" · "+p.source);
     });
-    h += `<h3>饮片观察要点</h3><ol>` + hb.points.map(pt=>`<li>${esc(pt.text)} ${badge(pt)}</li>`).join("") + `</ol>
-    <div class="ref-line">依据参考：${esc(hb.refSummary)}（逐条审校记录见「资料来源」）</div></section>`;
+    h += `<h3>饮片观察要点</h3><ol>` + hb.points.map(pt=>`<li>${kindTag(pt.kind)}${esc(pt.text)} ${badge(pt)}</li>`).join("") + `</ol>
+    <div class="ref-line">${esc(hb.refSummary)}（逐条记录见「资料来源」）</div></section>`;
   });
-  h += `</div><div class="tipbox"><b>学习路径建议：</b>先在同屏对比两味饮片的切面色泽、纹理与质地差异，再切换至「看图自测」，在去标签实训药盘 4 选 1 盲测中检验是否能跨场景独立辨认。</div>`;
+  h += `</div><div class="tipbox"><b>学习路径建议：</b>先在同屏对比两味饮片的切面色泽、纹理与轮廓差异，再切换至「看图自测」，在去标签实训药盘 4 选 1 盲测中检验是否能跨场景独立辨认。</div>`;
   app.innerHTML = h;
   app.querySelectorAll(".pill").forEach(b=>b.onclick=()=>{cur=+b.dataset.g;renderCompare();});
+  const rb = $("resumeQuiz");
+  if(rb) rb.onclick=()=>switchTab("quiz");
   const nextGroup = DATA[(cur + 1) % DATA.length];
   const nextStudyUrls = nextGroup.herbs.flatMap(hb=>hb.photos.filter(p=>p.role==="study").map(p=>p.file));
   bindImgLoad(nextStudyUrls);
 }
 
+function makeOptions(g, mode){
+  const pairNames = g.herbs.map(x=>x.name);
+  if(mode === "cur1") return shuffle(pairNames);
+  const targeted = shuffle((g.confusers || []).filter(n=>!pairNames.includes(n)));
+  const distractors = targeted.slice(0, 2);
+  if(distractors.length < 2){
+    const fallback = [];
+    DATA.forEach(gr=>{if(gr!==g) gr.herbs.forEach(h=>{if(!distractors.includes(h.name)) fallback.push(h.name);});});
+    distractors.push(...shuffle(fallback).slice(0, 2 - distractors.length));
+  }
+  return shuffle([...pairNames, ...distractors]);
+}
+
 function buildQuiz(){
   qi = 0;
   score = 0;
+  fromQuiz = false;
   if(quizMode === "boundary"){
-    qs = BOUNDARY_QS.slice();
+    qs = BOUNDARY_QS.map(item=>({
+      type:"boundary", item, shuffledOpts:shuffle(item.opts), answered:false, picked:-1, ok:false
+    }));
     return;
   }
   const pool = [];
   if(quizMode === "cur1"){
     const g = DATA[cur];
     g.herbs.forEach(hb=>hb.photos.filter(p=>p.role==="quiz").forEach(p=>pool.push({g, gIdx:cur, hb, p})));
-    qs = pool.length ? [pool[Math.floor(Math.random()*pool.length)]] : [];
+    const picked = pool.length ? [pool[Math.floor(Math.random()*pool.length)]] : [];
+    qs = picked.map(x=>({type:"photo", ...x, opts:makeOptions(x.g, "cur1"), answered:false, picked:-1, ok:false}));
   }else{
     DATA.forEach((g, gIdx)=>g.herbs.forEach(hb=>hb.photos.filter(p=>p.role==="quiz").forEach(p=>pool.push({g, gIdx, hb, p}))));
     const shuffled = shuffle(pool);
-    qs = quizMode === "mix6" ? shuffled.slice(0, Math.min(6, shuffled.length)) : shuffled;
+    const chosen = quizMode === "mix6" ? shuffled.slice(0, Math.min(6, shuffled.length)) : shuffled;
+    qs = chosen.map(x=>({type:"photo", ...x, opts:makeOptions(x.g, quizMode), answered:false, picked:-1, ok:false}));
   }
-}
-
-function makeOptions(q){
-  const pairNames = q.g.herbs.map(x=>x.name);
-  if(quizMode === "cur1") return shuffle(pairNames);
-  // 优先从具有形态相似性的定向干扰项池抽取 2 味，减少一眼排除
-  const targeted = shuffle((q.g.confusers || []).filter(n=>!pairNames.includes(n)));
-  const distractors = targeted.slice(0, 2);
-  if(distractors.length < 2){
-    const fallback = [];
-    DATA.forEach(g=>{if(g!==q.g) g.herbs.forEach(h=>{if(!distractors.includes(h.name)) fallback.push(h.name);});});
-    distractors.push(...shuffle(fallback).slice(0, 2 - distractors.length));
-  }
-  return shuffle([...pairNames, ...distractors]);
 }
 
 function renderBoundaryQuiz(modeBar){
@@ -486,29 +589,35 @@ function renderBoundaryQuiz(modeBar){
     $("goMix").onclick=()=>{quizMode="mix6";buildQuiz();renderQuiz();window.scrollTo(0,0);};
     bindQuizMode(); return;
   }
-  const q = qs[qi];
+  const q = qs[qi], it = q.item;
+  const feedbackHtml = q.answered ? `<p class="${q.ok?"right":"wrong"}">${q.ok?"判断准确":"建议再斟酌"}</p>
+    <div class="tipbox"><b>专业素养解析：</b>${esc(it.exp)}</div>
+    <button class="main" id="nx">${qi+1<qs.length?"下一情境":"查看本轮结果"}</button>` : "";
   app.innerHTML = modeBar + `<div class="card">
-    <p class="meta">第 ${qi+1} / ${qs.length} 题 · ${esc(q.tag)}（职业素养微模块）</p>
-    <p><b>${esc(q.stem)}</b></p>
+    <p class="meta">第 ${qi+1} / ${qs.length} 题 · ${esc(it.tag)} ${badge(it)}</p>
+    <p><b>${esc(it.stem)}</b></p>
     <div class="opt-stack">
-      ${q.opts.map((txt,i)=>`<label class="opt"><input type="radio" name="ans" value="${i}"> <span>${esc(txt)}</span></label>`).join("")}
+      ${q.shuffledOpts.map((op,i)=>`<label class="opt"><input type="radio" name="ans" value="${i}"${q.picked===i?" checked":""}${q.answered?" disabled":""}> <span>${esc(op.text)}</span></label>`).join("")}
     </div>
-    <button class="main" id="sub">提交判断</button>
-    <div id="res"></div>
+    ${q.answered ? "" : '<button class="main" id="sub">提交判断</button>'}
+    <div id="res">${feedbackHtml}</div>
   </div>`;
   bindQuizMode();
-  $("sub").onclick=()=>{
-    const c = document.querySelector('input[name="ans"]:checked');
-    if(!c){$("res").innerHTML='<p class="wrong">请先选择一个处理方案。</p>';return;}
-    const ok = +c.value === q.ans;
-    if(ok) score++;
-    document.querySelectorAll('input[name="ans"]').forEach(x=>x.disabled=true);
-    $("sub").remove();
-    $("res").innerHTML = `<p class="${ok?"right":"wrong"}">${ok?"判断准确":"建议再斟酌"}</p>
-      <div class="tipbox"><b>专业素养解析：</b>${esc(q.exp)}</div>
-      <button class="main" id="nx">${qi+1<qs.length?"下一情境":"查看本轮结果"}</button>`;
-    $("nx").onclick=()=>{qi++;renderQuiz();window.scrollTo(0,0);};
-  };
+  const subBtn = $("sub");
+  if(subBtn){
+    subBtn.onclick=()=>{
+      if(q.answered) return;
+      const c = document.querySelector('input[name="ans"]:checked');
+      if(!c){$("res").innerHTML='<p class="wrong">请先选择一个处理方案。</p>';return;}
+      q.picked = +c.value;
+      q.ok = !!q.shuffledOpts[q.picked].ok;
+      q.answered = true;
+      if(q.ok) score++;
+      renderQuiz();
+    };
+  }
+  const nxBtn = $("nx");
+  if(nxBtn) nxBtn.onclick=()=>{qi++;renderQuiz();window.scrollTo(0,0);};
 }
 
 function renderQuiz(){
@@ -527,7 +636,7 @@ function renderQuiz(){
     app.innerHTML = modeBar + `<div class="card"><h2>本轮自测完成</h2>
       <p>答对 <b>${score} / ${qs.length}</b> 题。</p>
       <p class="meta">成绩仅在本页临时显示，不保存、不上传个人数据。</p>
-      <div class="tipbox"><b>专业审慎提示：</b>看图自测仅用于强化跨场景饮片形态记忆；实际鉴别须综合眼看、手摸、鼻闻、口尝及标准检验，遇特征不典型或证据不足时应及时复核。</div>
+      <div class="tipbox"><b>专业审慎提示：</b>看图自测仅用于强化跨场景饮片形态记忆；实际鉴别须在专业指导下结合适用的性状鉴别方法及法定检验，遇特征不典型或证据不足时应及时复核。</div>
       <div class="btn-row">
         <button class="main" id="again">重新随机抽题再来一轮</button>
         <button class="sub-btn" id="goBound">试试“证据边界情境题”</button>
@@ -537,53 +646,65 @@ function renderQuiz(){
     bindQuizMode(); return;
   }
   const q = qs[qi];
-  const opts = makeOptions(q);
   const headerMeta = quizMode === "cur1"
     ? `当前组独立盲抽 · ${esc(q.g.title)}（每次独立随机，避免排除法猜题）`
     : `第 ${qi+1} / ${qs.length} 题 · 隐藏组别盲测（4选1 · 形态相似干扰项）`;
+  const nxLabel = quizMode === "cur1" ? "本组再盲抽一题" : (qi+1<qs.length ? "下一题" : "查看本轮结果");
+  const feedbackHtml = q.answered ? `<p class="${q.ok?"right":"wrong"}">${q.ok?"判断正确":"判断有误"} · 正确答案：${esc(q.hb.name)}</p>
+    <p class="meta">所属易混组：<b>${esc(q.g.title)}</b>（已锁定本题成绩，回看对照后可继续当前轮次）</p>
+    <div class="keybox" style="margin-top:6px"><b>核心鉴别速览</b> ${kindTag(q.g.summary.kind)}${badge(q.g.summary)}<br>${esc(q.g.summary.text)}</div>
+    <h3>同组饮片观察要点回看</h3>` +
+    q.g.herbs.map(x=>`<p style="margin:6px 0 2px"><b>${esc(x.name)}</b>${x===q.hb?"（本题样本）":""}</p><ul>${x.points.map(pt=>`<li>${kindTag(pt.kind)}${esc(pt.text)} ${badge(pt)}</li>`).join("")}</ul>`).join("") +
+    `<div class="tipbox"><b>证据边界与复核意识：</b>照片仅辅助形态观察，实际鉴别须在专业指导下结合适用的性状鉴别方法及法定检验。当特征不典型、观察证据不足或标注“待终审”时，应查阅现行有效药典饮片项或请指导教师复核。</div>
+    <div class="btn-row">
+      <button class="main" id="nx">${nxLabel}</button>
+      <button class="sub-btn" id="backCmp">返回本组并排对照</button>
+    </div>` : "";
+
   app.innerHTML = modeBar + `<div class="card">
     <p class="meta">${headerMeta}</p>
     ${pic(q.p, "自测图片", "自测图片（点击上方“放大”按钮可观察切面细节）")}
     <p><b>根据实训药盘饮片的形态与切面特征，判断这是哪一味？</b></p>
     <div class="opt-grid">
-      ${opts.map((n,i)=>`<label class="opt"><input type="radio" name="ans" value="${i}"> <span>${esc(n)}</span></label>`).join("")}
+      ${q.opts.map((n,i)=>`<label class="opt"><input type="radio" name="ans" value="${i}"${q.picked===i?" checked":""}${q.answered?" disabled":""}> <span>${esc(n)}</span></label>`).join("")}
     </div>
-    <button class="main" id="sub">提交判断</button>
-    <div id="res"></div>
+    ${q.answered ? "" : '<button class="main" id="sub">提交判断</button>'}
+    <div id="res">${feedbackHtml}</div>
   </div>`;
   bindQuizMode();
-  const nextUrls = (qi + 1 < qs.length && qs[qi+1].p.file) ? [qs[qi+1].p.file] : [];
+  const nextUrls = (qi + 1 < qs.length && qs[qi+1].p && qs[qi+1].p.file) ? [qs[qi+1].p.file] : [];
   bindImgLoad(nextUrls);
 
-  $("sub").onclick=()=>{
-    const c = document.querySelector('input[name="ans"]:checked');
-    if(!c){$("res").innerHTML='<p class="wrong">请先选择一个饮片名称。</p>';return;}
-    const ok = opts[+c.value] === q.hb.name;
-    if(ok) score++;
-    document.querySelectorAll('input[name="ans"]').forEach(x=>x.disabled=true);
-    $("sub").remove();
-    const nxLabel = quizMode === "cur1" ? "本组再盲抽一题" : (qi+1<qs.length ? "下一题" : "查看本轮结果");
-    $("res").innerHTML = `<p class="${ok?"right":"wrong"}">${ok?"判断正确":"判断有误"} · 正确答案：${esc(q.hb.name)}</p>
-      <p class="meta">所属易混组：<b>${esc(q.g.title)}</b></p>
-      <div class="keybox" style="margin-top:6px"><b>核心鉴别速览</b> ${badge(q.g.summary)}<br>${esc(q.g.summary.text)}</div>
-      <h3>同组饮片观察要点回看</h3>` +
-      q.g.herbs.map(x=>`<p style="margin:6px 0 2px"><b>${esc(x.name)}</b>${x===q.hb?"（本题样本）":""}</p><ul>${x.points.map(pt=>`<li>${esc(pt.text)} ${badge(pt)}</li>`).join("")}</ul>`).join("") +
-      `<div class="tipbox"><b>证据边界与复核意识：</b>照片仅辅助形态观察，不替代气味、质地等实物鉴别。当特征不典型、观察证据不足或标注“待审校”时，应查阅药典饮片项或请指导教师复核。</div>
-      <div class="btn-row">
-        <button class="main" id="nx">${nxLabel}</button>
-        <button class="sub-btn" id="backCmp">返回本组并排对照</button>
-      </div>`;
-    $("nx").onclick=()=>{
+  const subBtn = $("sub");
+  if(subBtn){
+    subBtn.onclick=()=>{
+      if(q.answered) return;
+      const c = document.querySelector('input[name="ans"]:checked');
+      if(!c){$("res").innerHTML='<p class="wrong">请先选择一个饮片名称。</p>';return;}
+      q.picked = +c.value;
+      q.ok = q.opts[q.picked] === q.hb.name;
+      q.answered = true;
+      if(q.ok) score++;
+      renderQuiz();
+    };
+  }
+  const nxBtn = $("nx");
+  if(nxBtn){
+    nxBtn.onclick=()=>{
       if(quizMode === "cur1") buildQuiz();
       else qi++;
       renderQuiz();
       window.scrollTo(0,0);
     };
-    $("backCmp").onclick=()=>{
+  }
+  const backBtn = $("backCmp");
+  if(backBtn){
+    backBtn.onclick=()=>{
       cur = q.gIdx;
+      fromQuiz = true;
       switchTab("compare");
     };
-  };
+  }
 }
 function bindQuizMode(){
   app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{
@@ -594,46 +715,56 @@ function bindQuizMode(){
 }
 
 function renderSource(){
-  const {all, photos, points, summaries} = allItems();
+  const {all, photos, points, summaries, cases} = allItems();
   const okPhotos = photos.filter(checked).length;
-  const okPoints = points.filter(checked).length;
-  const okSums = summaries.filter(checked).length;
+  const dPoints = points.filter(draftChecked).length, okPoints = points.filter(checked).length;
+  const dSums = summaries.filter(draftChecked).length, okSums = summaries.filter(checked).length;
+  const dCases = cases.filter(draftChecked).length, okCases = cases.filter(checked).length;
   let h = `<div class="card">
-    <h2>资料溯源与分类审校总览</h2>
+    <h2>首轮原型资源建设规模（共 ${all.length} 项）</h2>
+    <p class="meta" style="margin-top:0">按资源类型分别统计一级学生初核与二级教师终审状态，不混算综合完成率：</p>
     <div class="stats">
-      <div class="stat"><b>${okPhotos} / ${photos.length}</b><span>实拍图像已核对</span></div>
-      <div class="stat"><b>${okPoints} / ${points.length}</b><span>观察要点已审校</span></div>
-      <div class="stat"><b>${okSums} / ${summaries.length}</b><span>鉴别速览已审校</span></div>
+      <div class="stat${okPhotos===photos.length?" done":""}"><b>${okPhotos} / ${photos.length}</b><span>双场景实拍图</span><em>${okPhotos===photos.length?"教师终审完成":"终审进行中"}</em></div>
+      <div class="stat${okPoints===points.length?" done":""}"><b>${okPoints} / ${points.length}</b><span>形态观察要点</span><em>${okPoints===points.length?"教师终审完成":`初核 ${dPoints}/${points.length} · 待终审`}</em></div>
+      <div class="stat${okSums===summaries.length?" done":""}"><b>${okSums} / ${summaries.length}</b><span>核心鉴别速览</span><em>${okSums===summaries.length?"教师终审完成":`初核 ${dSums}/${summaries.length} · 待终审`}</em></div>
+      <div class="stat${okCases===cases.length?" done":""}"><b>${okCases} / ${cases.length}</b><span>证据边界情境题</span><em>${okCases===cases.length?"教师终审完成":`初核 ${dCases}/${cases.length} · 待终审`}</em></div>
     </div>
     <div class="rulebox">
-      <b>分类审校与逻辑校验规则：</b><br>
-      1. 图像品名核对与文字条文审校独立统计，互不默认替代；<br>
-      2. 程序自动校验记录完整性（须同时具备“已核对”、核对人、核对日期，且图像须关联有效文件）；<br>
-      3. 内容发生实质修订后，须重置状态并重新提交指导教师对照最新版药典饮片项与教材审校。
+      <b>程序级分级审校与三类内容溯源规则：</b><br>
+      1. <b>一级校验（学生编制与初核）</b>：文字与情境题须完整填写负责人、初核状态（“已初核”）、初核日期及来源依据；<br>
+      2. <b>二级校验（教师专业终审）</b>：文字资源须同时满足一级初核与二级教师终审（终审状态、教师姓名、终审日期），实拍图像须具备有效文件路径、来源与教师终审记录，方可显示“已终审”；<br>
+      3. <b>内容分类溯源</b>：文字条目严格区分 <span class="ktag k-std">标准摘要</span>、<span class="ktag k-obs">样本观察</span>（仅限照片可视特征）与 <span class="ktag k-tip">对照提示</span>，实质修订后须重置重审。
     </div>
+    <details><summary>团队实名分工与责任映射（4名成员）</summary>
+      <div class="table-wrap"><table>
+        <tr><th>成员</th><th>项目定位</th><th>网页与资源建设职责</th></tr>
+        ${TEAM.map(t=>`<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.role)}</td><td>${esc(t.duty)}</td></tr>`).join("")}
+      </table></div>
+    </details>
   </div>`;
 
   DATA.forEach(g=>{
     h += `<div class="card">
       <h2 style="margin-bottom:4px">${esc(g.title)}</h2>
-      <div class="meta" style="margin-bottom:6px"><b>核心鉴别速览：</b>${badge(g.summary)} ${esc(g.summary.checkedBy)} ${esc(g.summary.checkedDate)}<br>${esc(g.summary.source)}</div>`;
+      <div class="meta" style="margin-bottom:6px"><b>核心鉴别速览：</b>${kindTag(g.summary.kind)}${badge(g.summary)} · 一级初核：${esc(g.summary.owner)} ${esc(g.summary.draftDate)} · 二级终审：${esc(g.summary.checkedBy||"马晋芳（待终审）")} ${esc(g.summary.checkedDate)}<br>${esc(g.summary.source)}</div>`;
     g.herbs.forEach(hb=>{
+      const dPtCount = hb.points.filter(draftChecked).length;
       const okPtCount = hb.points.filter(checked).length;
       const ptBadge = okPtCount === hb.points.length
-        ? '<span class="badge b-yes">全部已审校</span>'
-        : `<span class="badge b-pend">${okPtCount}/${hb.points.length} 已审校</span>`;
+        ? '<span class="badge b-yes">全部已终审</span>'
+        : `<span class="badge b-draft">初核 ${dPtCount}/${hb.points.length} · 终审 ${okPtCount}/${hb.points.length}</span>`;
       h += `<h3 style="margin-top:8px">${esc(hb.name)}</h3>
       <div class="table-wrap"><table>
-        <tr><th>类别</th><th>资源摘要</th><th>来源与依据</th><th>状态</th></tr>`;
+        <tr><th>类别</th><th>资源摘要</th><th>来源与依据</th><th>责任人 / 分级状态</th></tr>`;
       hb.photos.forEach(p=>{
-        h += `<tr><td>${p.role==="quiz"?"自测图":"学习图"}</td><td>${esc(p.file||"（缺失）")}<br><span class="meta">${esc(p.view)}</span></td><td>${esc(p.source)}</td><td>${badge(p)}<br><span class="meta">${esc(p.checkedBy)} ${esc(p.checkedDate)}</span></td></tr>`;
+        h += `<tr><td>${p.role==="quiz"?"自测图":"学习图"}</td><td>${esc(p.file||"（缺失）")}<br><span class="meta">${esc(p.view)}</span></td><td>${esc(p.source)}</td><td><span class="meta">${esc(p.owner)}</span><br>${badge(p)} ${esc(p.checkedBy)} ${esc(p.checkedDate)}</td></tr>`;
       });
-      h += `<tr><td>观察要点</td><td>共 ${hb.points.length} 条饮片性状要点</td><td>${esc(hb.refSummary)}</td><td>${ptBadge}</td></tr>
+      h += `<tr><td>观察要点</td><td>共 ${hb.points.length} 条（标准摘要 / 样本观察 / 对照提示）</td><td>${esc(hb.refSummary)}</td><td><span class="meta">初核：钟晓健（关超洪复核）</span><br>${ptBadge}</td></tr>
       </table></div>
-      <details><summary>逐条溯源：查看「${esc(hb.name)}」全部 ${hb.points.length} 条观察要点与审校记录</summary>
+      <details><summary>逐条溯源：查看「${esc(hb.name)}」全部 ${hb.points.length} 条观察要点、内容分类与分级审校记录</summary>
         <div class="table-wrap"><table>
-          <tr><th>#</th><th>要点内容</th><th>出处依据</th><th>审校记录</th></tr>
-          ${hb.points.map((pt,idx)=>`<tr><td>${idx+1}</td><td>${esc(pt.text)}</td><td>${esc(pt.source)}</td><td>${badge(pt)}<br><span class="meta">${esc(pt.checkedBy||"待核对")} ${esc(pt.checkedDate)}</span></td></tr>`).join("")}
+          <tr><th>#</th><th>分类与要点内容</th><th>出处依据</th><th>一级初核 / 二级终审</th></tr>
+          ${hb.points.map((pt,idx)=>`<tr><td>${idx+1}</td><td>${kindTag(pt.kind)}<br>${esc(pt.text)}</td><td>${esc(pt.source)}</td><td><span class="meta">${esc(pt.owner)} · ${esc(pt.draftStatus)} ${esc(pt.draftDate)}</span><br>${badge(pt)} ${esc(pt.checkedBy||"马晋芳")} ${esc(pt.checkedDate)}</td></tr>`).join("")}
         </table></div>
       </details>`;
     });
@@ -641,7 +772,13 @@ function renderSource(){
   });
 
   h += `<div class="card">
-    <details><summary>版本迭代记录（v0.1 → v1.2 · 原型演进与实测优化）</summary>
+    <details><summary>证据边界情境题溯源（共 ${cases.length} 题 · 初核 ${dCases}/${cases.length} · 终审 ${okCases}/${cases.length}）</summary>
+      <div class="table-wrap"><table>
+        <tr><th>情境</th><th>出处与用途</th><th>一级初核 / 二级终审</th></tr>
+        ${cases.map(c=>`<tr><td>${esc(c.tag)}</td><td>${esc(c.source)}</td><td><span class="meta">${esc(c.owner)} · ${esc(c.draftStatus)} ${esc(c.draftDate)}</span><br>${badge(c)} ${esc(c.checkedBy||"马晋芳")} ${esc(c.checkedDate)}</td></tr>`).join("")}
+      </table></div>
+    </details>
+    <details><summary>版本迭代记录（v0.1 → ${esc(VERSION_TAG)} · 问题驱动演进）</summary>
       <div class="table-wrap"><table>
         <tr><th>版本</th><th>主要进展与问题改进</th></tr>
         ${CHANGELOG.map(c=>`<tr><td><b>${esc(c.ver)}</b></td><td>${esc(c.note)}</td></tr>`).join("")}
@@ -656,6 +793,8 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>switchTab(b.dat
 document.addEventListener("click",e=>{
   const t = e.target;
   if(t.classList && t.classList.contains("zm")){
+    // 防止点击加载失败的破损图片打开空白放大弹窗
+    if(!t.parentElement || !t.parentElement.classList.contains("loaded") || !t.naturalWidth) return;
     $("zoomImg").src = t.src;
     $("zoomCap").textContent = t.dataset.cap;
     $("zoom").classList.remove("big");
@@ -669,7 +808,12 @@ $("zoomToggle").onclick=()=>{
   $("zoomToggle").textContent = z.classList.contains("big") ? "缩小" : "放大";
 };
 $("zoomClose").onclick=()=>{$("zoom").hidden = true;};
-$("foot").innerHTML = `${esc(VERSION)} · 静态网页，不收集个人数据<br>仅供课后辅助学习与形态观察练习，不作质量判定或用药依据`;
+$("foot").innerHTML = `<div class="foot-tags">
+  <span class="foot-tag">${esc(VERSION_TAG)}</span>
+  <span class="foot-tag">${esc(SCOPE_TAG)}</span>
+  <span class="foot-tag">纯静态网页 · 不收集个人数据</span>
+</div>
+<p class="foot-note">仅供中药鉴定课后辅助学习与形态观察练习，不作质量判定或临床用药依据</p>`;
 render();
 </script>
 </body>
